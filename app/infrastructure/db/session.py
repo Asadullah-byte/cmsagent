@@ -1,4 +1,3 @@
-from app.core.logger import log
 from sqlalchemy.orm import DeclarativeBase
 from fastapi import Depends
 from typing import Annotated
@@ -17,7 +16,6 @@ class Base(AsyncAttrs, DeclarativeBase):
     pass
 
 
-log.info("Database URL: %s", settings.DATABASE_URL)
 engine = create_async_engine(
     url=settings.DATABASE_URL,
     poolclass=AsyncAdaptedQueuePool,
@@ -38,7 +36,10 @@ async_session = async_sessionmaker(
 
 async def get_db_session() -> AsyncGenerator[AsyncSession, None]:
     async with async_session() as session:
-        yield session
+        try:
+            yield session
+        finally:
+            await session.close()
 
 
 DbSession = Annotated[AsyncSession, Depends(get_db_session)]

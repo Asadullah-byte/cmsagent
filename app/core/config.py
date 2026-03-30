@@ -10,7 +10,9 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     ALLOWED_IP: str
     REDIS_URL: str
-
+    GOOGLE_GENAI_USE_VERTEXAI: bool
+    GOOGLE_API_KEY: str
+    
     @property
     def API_V1_STR(self) -> str:
         return f"{self.PREFIX}/{self.API_VERSION}"
