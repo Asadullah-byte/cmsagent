@@ -1,8 +1,8 @@
 from app.core.exceptions import CustomExceptionCode
 from api_exception import APIException
 from fastapi import Body
-from app.domain.schemas.agent import AgentRequest
-from app.domain.schemas.agent import AgentResponse
+from app.domain.schemas.agent import AgentRequestSchema
+from app.domain.schemas.agent import AgentResponseSchema
 from app.core.logger import log
 from fastapi import APIRouter
 from fastapi import HTTPException
@@ -26,8 +26,8 @@ async def list_agents():
     return {"agents": list(_agent_manager.agents.keys())}
 
 
-@router.post("/run", response_model=AgentResponse)
-async def chat_with_agent(request: AgentRequest = Body(...)) -> AgentResponse:
+@router.post("/run", response_model=AgentResponseSchema)
+async def chat_with_agent(request: AgentRequestSchema = Body(...)) -> AgentResponseSchema:
     if _agent_manager is None:
         raise HTTPException(
             status_code=500, detail="Agent manager not initialized")

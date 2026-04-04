@@ -1,4 +1,4 @@
-from app.domain.schemas.agent import AgentResponse
+from app.domain.schemas.agent import AgentResponseSchema
 from google.genai import types
 import uuid
 from typing import Optional
@@ -19,7 +19,7 @@ class AgentManager:
     def __init__(self):
         self.agents: Dict[str, Any] = {}
         self.session_service = InMemorySessionService()
-        self.artiface_service = InMemoryArtifactService()
+        self.artifact_service = InMemoryArtifactService()
         self.runner: Runner | None = None
 
     async def initialize_agent(self):
@@ -47,7 +47,7 @@ class AgentManager:
             self.runner = Runner(
                 agent=default_agent,
                 session_service=self.session_service,
-                artifact_service=self.artiface_service,
+                artifact_service=self.artifact_service,
                 app_name=settings.PROJECT_NAME,
             )
 
@@ -151,5 +151,5 @@ class AgentManager:
             if hasattr(event, 'content') and event.is_final_response() and event.content and event.content.role == "model":
                 final_response = event.content.parts[0].text if event.content.parts else ""
                 log.debug(f"Final response from agent: {final_response}")
-                return AgentResponse(message= "Agent response generated",data={"message": final_response or "", "session_id": session_id}).model_dump()
-        return AgentResponse(message="Agent response not generated",data= None).model_dump()
+                return AgentResponseSchema(message= "Agent response generated",data={"message": final_response or "", "session_id": session_id}).model_dump()
+        return AgentResponseSchema(message="Agent response not generated",data= None).model_dump()

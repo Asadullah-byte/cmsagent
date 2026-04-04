@@ -9,6 +9,7 @@ dependencies = [
     "apiexception>=0.2.3",
     "asyncpg>=0.31.0",
     "deepface>=0.0.98",
+    "email-validator>=2.3.0",
     "fastapi>=0.128.0",
     "google-cloud-aiplatform>=1.138.0",
     "google-genai>=1.64.0",

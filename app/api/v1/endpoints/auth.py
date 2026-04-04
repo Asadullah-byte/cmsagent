@@ -14,6 +14,9 @@ from app.core.config import settings
 router = APIRouter()
 
 
+@router.post('/register', response_model=ResponseModel, responses=cast(dict[int | str, dict[str, Any]], APIResponse.default()))
+async def register(body: ):
+    return {"message": "User registration endpoint - to be implemented"}
 
 @router.get(
     "",
