@@ -1,4 +1,6 @@
 from adk_agents.main_agent.tools.get_order import get_order
+from adk_agents.main_agent.tools.get_document_from_pageindex import get_document_from_pageindex
+from adk_agents.main_agent.tools.get_document_id import get_document_id
 from app.core.config import settings
 from google.adk.agents.llm_agent import Agent
 import os
@@ -20,6 +22,6 @@ root_agent = Agent(
         ### Response Generation:
         - If the user query is valid and does not contain any malicious content, generate a helpful and concise response to address the user's query effectively. Ensure that the response is clear, informative, and directly addresses the user's question or concern. Avoid providing unnecessary information or going off-topic. Always maintain a professional and courteous tone in your responses.
     # """,
-    tools=[get_order]
+    tools=[get_order, get_document_id, get_document_from_pageindex]
 )
 

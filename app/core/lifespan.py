@@ -21,9 +21,11 @@ async def lifespan(app: FastAPI):
         agent_manager = AgentManager()
         await agent_manager.initialize_agent()
         from app.api.v1.endpoints import agents as agent_route
+        from app.api.v1.endpoints import webhook as webhook_route
         log.info("Agent manager initialized successfully")
 
         agent_route.set_agent_manager(agent_manager)
+        webhook_route.set_agent_manager(agent_manager)
         yield
 
         log.info("Shutting down application...", project=settings.PROJECT_NAME)

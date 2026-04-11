@@ -10,7 +10,7 @@ from app.infrastructure.db.session import Base
 class OrdersModel(Base):
     __tablename__ = "orders"
     id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+        UUID(), primary_key=True, default=uuid.uuid4)
     item_name: Mapped[str] = mapped_column(nullable=False, index=True)
     quantity: Mapped[int]
     price: Mapped[float]
