@@ -51,70 +51,9 @@ Sources:
 
 ## System Design and Architecture
 
-### System Architecture (Mermaid)
+### System Architecture
 
-```mermaid
-flowchart LR
-  U[User]
-  M[Support Mailbox\nsupport@xyz.zendesk.com]
-  Z[Zendesk]
-  W[Webhook Trigger]
-  N[ngrok HTTPS Endpoint]
-  T[Tunnel]
-  F[FastAPI API Server]
-  BG[Background Task Worker]
-  A[Google ADK Agent]
-  G[Gemini API\nLLM Inference]
-  P[PageIndex]
-  D[PostgreSQL]
-  FB[Fallback Reply Logic]
-
-  U -->|sends request by email| M
-  M -->|creates/updates ticket| Z
-  Z -->|fires trigger| W
-  W -->|POST /api/v1/webhook| N
-  N -->|public HTTPS| T
-  T -->|forward to localhost:8000| F
-  F -->|enqueue async processing| BG
-  BG -->|run ticket workflow| A
-
-  A -->|fetch latest doc_id| D
-  D -->|return doc_id| A
-  A -->|get document tree| P
-  P -->|return tree| A
-
-  A -->|compose prompt with doc context| G
-  G -->|generated response| A
-  A -->|on transient failure| FB
-  FB -->|safe public reply| Z
-  A -->|add public comment| Z
-  Z -->|thread reply email| U
-
-  classDef actor fill:#f7f7f7,stroke:#666,stroke-width:1px,color:#111;
-  classDef zendesk fill:#e8f7f4,stroke:#0b5d58,stroke-width:1px,color:#0b2f2d;
-  classDef ingress fill:#eef3ff,stroke:#2f4ea8,stroke-width:1px,color:#1b2d66;
-  classDef core fill:#fff4e8,stroke:#9c5a00,stroke-width:1px,color:#5a3400;
-  classDef external fill:#eef9ff,stroke:#1f6f8b,stroke-width:1px,color:#124a5d;
-  classDef data fill:#edf8ef,stroke:#2d7a34,stroke-width:1px,color:#1f5223;
-
-  class U,M actor;
-  class Z,W zendesk;
-  class N,T,F ingress;
-  class BG,A,FB core;
-  class G,P external;
-  class D data;
-```
-
-Note: PNG images inside Mermaid nodes use inline HTML and are blocked by many Markdown renderers (including common GitHub-style Mermaid settings). This flat diagram is kept renderer-safe so it displays consistently.
-
-### Gaps Covered from the Rough Draft
-
-- Added the explicit support mailbox entry point before Zendesk ticket creation.
-- Added ngrok tunnel forwarding detail (public HTTPS to localhost:8000).
-- Added asynchronous background task stage between webhook intake and agent execution.
-- Added fallback reply path for transient model failures to avoid dropped tickets.
-- Added explicit round-trip arrows for both document_id lookup (database) and document tree retrieval (PageIndex).
-- Added return-to-user email path from Zendesk thread after public comment posting.
+![CMS Agent System Architecture](Screenshot%20from%202026-04-11%2020-18-05.png)
 
 ### Flow Summary
 
