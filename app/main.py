@@ -24,14 +24,14 @@ async def log_requests(request: Request, call_next):
     return response
 
 
-app.include_router(api_router)
+app.include_router(api_router, prefix=settings.API_V1_STR)
 
 log.info("Application started", project=settings.PROJECT_NAME)
 
 
 @app.get("/")
 async def root():
-    return {"message": "Welcome to Weaver AI", "project": settings.PROJECT_NAME}
+    return {"message": "Welcome to", "project": settings.PROJECT_NAME}
 
 
 @app.get("/health")
