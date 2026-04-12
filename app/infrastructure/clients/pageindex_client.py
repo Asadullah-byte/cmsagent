@@ -10,21 +10,21 @@ class PageIndexConfigurationError(RuntimeError):
 
 
 class PageIndexClient:
-    def __init__(self) -> None:
+    async def __init__(self) -> None:
         if not settings.PAGEINDEX_API_KEY:
             raise PageIndexConfigurationError(
                 "PageIndex API key is missing. Set PAGEINDEX_API_KEY.")
         self.api_key = settings.PAGEINDEX_API_KEY
         self.client = PageIndexSDKClient(self.api_key)
 
-    def upload_document(self, file_path: str) -> str:
+    async def upload_document(self, file_path: str) -> str:
         try:
             result = self.client.submit_document(file_path)
         except Exception as e:
             raise PageIndexConfigurationError(f"Error occurred while uploading document: {e}")
         return result["doc_id"]
 
-    def get_document_tree(self, doc_id: str):
+    async def get_document_tree(self, doc_id: str):
         try:
             tree = self.client.get_tree(doc_id)
         except Exception as e:

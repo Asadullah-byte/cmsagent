@@ -54,3 +54,13 @@ class CustomExceptionCode(BaseExceptionCode):
         "Error occurred while processing the document",
         "An error occurred while processing the document. Please try again later.",
     )
+    FILE_TOO_LARGE= (
+        "FTL-413",
+        "File size exceeds the maximum limit",
+        "The uploaded file size exceeds the maximum allowed limit. Please upload a smaller file.",
+    )
+    AGENT_RESPONSE_ERROR= (
+        "ARE-500",
+        "Agent response is empty or invalid",
+        "The agent did not return a valid response. Please try again later.",
+    )

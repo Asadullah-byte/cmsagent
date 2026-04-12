@@ -1,5 +1,4 @@
 from app.infrastructure.agents.manager import AgentManager
-from typing import Optional
 from app.core.exceptions import CustomExceptionCode
 from api_exception import APIException
 from app.infrastructure.cache.client import get_redis_client
@@ -8,7 +7,6 @@ from fastapi import FastAPI
 from app.core.logger import log
 from app.core.config import settings
 
-agent_manager: Optional[AgentManager] = None
 
 
 @asynccontextmanager

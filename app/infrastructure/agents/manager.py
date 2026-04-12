@@ -54,9 +54,6 @@ class AgentManager:
             log.info("Agent manager initialized successfully")
             log.info(
                 f"Loaded {len(self.agents)} ADK agents: {list(self.agents.keys())}")
-        except Exception as e:
-            log.error(f"Failed to initialize agent manager: {str(e)}")
-            raise
 
         except Exception as e:
             log.error(f"Error initializing AgentManager: {e}")
@@ -113,7 +110,7 @@ class AgentManager:
             raise
 
     async def cleanup(self):
-        self.session_service._delete_session_impl
+        self.session_service._delete_session_impl(app_name=settings.PROJECT_NAME, user_id="default_user", session_id="")
         log.info("Agent manager cleaned up")
 
     async def run_agent(self, message: str, context: Dict[str, Any], session_id: Optional[str] = None) -> Dict[str, Any]:
@@ -137,19 +134,26 @@ class AgentManager:
                 app_name=settings.PROJECT_NAME, session_id=session_id, user_id=user_id)
         request_content = types.Content(
             role="user", parts=[types.Part(text=message)])
-        print(f"request content: {request_content}")
+        log.debug(f"request content: {request_content}")
         events = self.runner.run_async(
             user_id=user_id,
             session_id=session_id,
             new_message=request_content,
         )
-        print(f"events: {events}")
+        log.info(f"events: {events}")
         raw_events = []
         async for event in events:
             raw_events.append(event.model_dump(exclude_none=True))
             log.debug(f"event: {event}")
             if hasattr(event, 'content') and event.is_final_response() and event.content and event.content.role == "model":
-                final_response = event.content.parts[0].text if event.content.parts else ""
+
+                if not event.content.parts:
+                    raise APIException(
+                        error_code=CustomExceptionCode.AGENT_RESPONSE_ERROR,
+                        http_status_code=500,
+                        message="Agent response is empty",
+                    )
+                final_response = event.content.parts[0].text
                 log.debug(f"Final response from agent: {final_response}")
-                return AgentResponseSchema(message= "Agent response generated",data={"message": final_response or "", "session_id": session_id}).model_dump()
-        return AgentResponseSchema(message="Agent response not generated",data= None).model_dump()
+                return AgentResponseSchema(message="Agent response generated", data={"message": final_response or "", "session_id": session_id}, session_id=session_id).model_dump()
+        return AgentResponseSchema(message="Agent response not generated", data=None, session_id=session_id).model_dump()

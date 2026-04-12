@@ -15,8 +15,8 @@ class UsersModel(Base):
     email: Mapped[str] = mapped_column(nullable=False, unique=True, index=True)
     password: Mapped[str] = mapped_column(nullable=False)
     created_at: Mapped[DateTime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.now())
+        DateTime(timezone=True), nullable=False, default=datetime.now)
     updated_at: Mapped[DateTime] = mapped_column(
-        DateTime(timezone=True), nullable=False, default=datetime.now())
+        DateTime(timezone=True), nullable=False, default=datetime.now)
     last_signin_at: Mapped[DateTime] = mapped_column(
         DateTime(timezone=True), nullable=True)

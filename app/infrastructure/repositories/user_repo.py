@@ -4,7 +4,7 @@ from app.infrastructure.db.session import DbSession
 from app.domain.models import UsersModel
 
 
-class UserRespository:
+class UserRepository:
     def __init__(self, db: DbSession):
         self.db = db
 
