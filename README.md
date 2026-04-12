@@ -55,37 +55,20 @@ Sources:
 
 ```mermaid
 flowchart LR
-  %% === Actors and channels ===
-  U["User"]
-  M["Support Mailbox<br/>support@xyz.zendesk.com"]
+  U[User]
+  M[Support Mailbox\nsupport@xyz.zendesk.com]
+  Z[Zendesk]
+  W[Webhook Trigger]
+  N[ngrok HTTPS Endpoint]
+  T[Tunnel]
+  F[FastAPI API Server]
+  BG[Background Task Worker]
+  A[Google ADK Agent]
+  G[Gemini API\nLLM Inference]
+  P[PageIndex]
+  D[PostgreSQL]
+  FB[Fallback Reply Logic]
 
-  subgraph ZD[Zendesk Layer]
-    Z["<img src='public/zendesk.png' width='90' /><br/>Zendesk"]
-    W["<img src='public/webhook.jpg' width='56' /><br/>Webhook Trigger"]
-  end
-
-  subgraph EXP[Exposure and Ingress]
-    N["<img src='public/ngrok.png' width='90' /><br/>ngrok HTTPS Endpoint"]
-    T["Tunnel"]
-    F["<img src='public/fastapi.png' width='90' /><br/>FastAPI API Server"]
-  end
-
-  subgraph CORE[Application Runtime]
-    BG["Background Task Worker"]
-    A["<img src='public/googleADK.png' width='60' /><br/>Google ADK Agent"]
-    FB["Fallback Reply Logic"]
-  end
-
-  subgraph EXT[AI and Retrieval]
-    G["Gemini API<br/>LLM Inference"]
-    P["<img src='public/pi-logo.png' width='100' /><br/>PageIndex"]
-  end
-
-  subgraph DATA[Persistence]
-    D["<img src='public/postgreSQl.png' width='60' /><br/>PostgreSQL"]
-  end
-
-  %% === Main path ===
   U -->|sends request by email| M
   M -->|creates/updates ticket| Z
   Z -->|fires trigger| W
@@ -95,13 +78,11 @@ flowchart LR
   F -->|enqueue async processing| BG
   BG -->|run ticket workflow| A
 
-  %% === Context retrieval ===
   A -->|fetch latest doc_id| D
   D -->|return doc_id| A
   A -->|get document tree| P
   P -->|return tree| A
 
-  %% === Generation and delivery ===
   A -->|compose prompt with doc context| G
   G -->|generated response| A
   A -->|on transient failure| FB
@@ -109,7 +90,6 @@ flowchart LR
   A -->|add public comment| Z
   Z -->|thread reply email| U
 
-  %% === Visual styles ===
   classDef actor fill:#f7f7f7,stroke:#666,stroke-width:1px,color:#111;
   classDef zendesk fill:#e8f7f4,stroke:#0b5d58,stroke-width:1px,color:#0b2f2d;
   classDef ingress fill:#eef3ff,stroke:#2f4ea8,stroke-width:1px,color:#1b2d66;
@@ -124,6 +104,8 @@ flowchart LR
   class G,P external;
   class D data;
 ```
+
+Note: PNG images inside Mermaid nodes use inline HTML and are blocked by many Markdown renderers (including common GitHub-style Mermaid settings). This flat diagram is kept renderer-safe so it displays consistently.
 
 ### Gaps Covered from the Rough Draft
 
