@@ -41,7 +41,7 @@ Sources:
 | --- | --- | --- |
 | API | FastAPI | REST endpoints for agent run, document upload/tree, webhook intake |
 | Agent | Google ADK + Gemini (gemini-2.5-flash) | Generates support responses with context |
-| Ticketing Integration | Zendesk API | Fetches ticket/user info and posts public replies |
+| Ticketing Integration | Zendesk API | Fetches ticket/user/comments, posts public replies, and updates ticket status |
 | Document Context | PageIndex SDK | Uploads docs and retrieves document tree context |
 | Database | PostgreSQL + SQLAlchemy async | Persists users, orders, tickets, documents |
 | Migrations | Alembic | Schema versioning and migration management |
@@ -57,12 +57,12 @@ Sources:
 
 ### Flow Summary
 
-1. Zendesk trigger sends a webhook with ticket_id.
+1. Zendesk trigger sends a webhook with ticket_id, requester email, and requester name.
 2. FastAPI webhook endpoint accepts request and schedules background processing.
 3. Workflow fetches latest stored document_id from database, then retrieves document tree from PageIndex.
-4. Workflow fetches ticket + requester data from Zendesk.
-5. Agent builds a grounded prompt and generates reply via Gemini.
-6. Zendesk public comment is posted back to the same ticket.
+4. Workflow fetches ticket, requester data, and latest ticket comments from Zendesk.
+5. Agent builds a grounded prompt using latest comment context, policy reasoning, and available order data.
+6. Zendesk public comment is posted back to the same ticket, and ticket status is updated when needed.
 
 ## Database ER Diagram
 
@@ -72,14 +72,13 @@ erDiagram
         UUID id PK
         STRING name
         STRING email "UNIQUE"
-        STRING password
         DATETIME created_at
         DATETIME updated_at
-        DATETIME last_signin_at
     }
 
     ORDERS {
         UUID id PK
+    UUID user_id FK
         STRING item_name
         INT quantity
         FLOAT price
@@ -92,6 +91,7 @@ erDiagram
     TICKETS {
         UUID id PK
         INT ticket_id "UNIQUE"
+      UUID user_id FK
         DATETIME created_at
         DATETIME updated_at
     }
@@ -103,9 +103,15 @@ erDiagram
         DATETIME created_at
         DATETIME updated_at
     }
+
+      USERS ||--o{ ORDERS : places
+      USERS ||--o{ TICKETS : creates
 ```
 
-Note: Current schema has no explicit foreign keys between these tables. Ticket-to-document linkage is runtime/contextual in workflow logic.
+Notes:
+
+- ORDERS.user_id and TICKETS.user_id are explicit foreign keys to USERS.id.
+- Ticket-to-document linkage remains runtime/contextual in workflow logic.
 
 ## Local Setup
 
@@ -193,7 +199,9 @@ In Zendesk Admin Center:
 
 ```json
 {
-  "ticket_id": "{{ticket.id}}"
+  "ticket_id": "{{ticket.id}}",
+  "user_email": "{{ticket.requester.email}}",
+  "user_name": "{{ticket.requester.name}}"
 }
 ```
 
@@ -205,10 +213,7 @@ In Zendesk Admin Center:
 2. Example conditions:
    - Ticket is Updated
    - Comment is Present (public)
-3. Action:
-   - Notify active webhook
-   - Select webhook created above
-   - Send JSON body with ticket_id
+3. Action: Notify active webhook, select the webhook created above, and send JSON body with ticket_id, user_email, and user_name.
 
 Recommended trigger guardrails:
 
