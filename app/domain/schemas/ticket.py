@@ -5,6 +5,8 @@ from pydantic import field_validator
 
 class TicketWebhookRequestSchema(BaseModel):
     ticket_id: int = Field(..., description="Ticket identifier from the webhook payload")
+    user_email: str = Field(..., description="Email of the user associated with the ticket")
+    user_name: str = Field(..., description="Name of the user associated with the ticket")
 
     @field_validator("ticket_id", mode="before")
     @classmethod

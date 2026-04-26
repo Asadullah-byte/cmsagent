@@ -20,15 +20,16 @@ def set_agent_manager(manager):
     _agent_manager = manager
 
 
-async def process_ticket_event(ticket_id: int) -> None:
-    await process_ticket_workflow(ticket_id=ticket_id, agent_manager=_agent_manager)
+async def process_ticket_event(ticket_id: int, user_email: str, user_name: str) -> None:
+    await process_ticket_workflow(ticket_id=ticket_id, user_email=user_email, user_name=user_name, agent_manager=_agent_manager)
 
 
 @router.post("", response_model=TicketWebhookResponseSchema, responses=cast(dict[int | str, dict[str, Any]], APIResponse.default()))
 async def receive_ticket_webhook(
     background_tasks: BackgroundTasks,
     payload: TicketWebhookRequestSchema = Body(...),
-)-> TicketWebhookResponseSchema:
-    background_tasks.add_task(process_ticket_event, payload.ticket_id)
+) -> TicketWebhookResponseSchema:
+    background_tasks.add_task(process_ticket_event,
+                              payload.ticket_id, payload.user_email, payload.user_name)
     log.info("Webhook accepted", ticket_id=payload.ticket_id)
     return TicketWebhookResponseSchema(data=TicketWebhookDataSchema(ticket_id=payload.ticket_id))

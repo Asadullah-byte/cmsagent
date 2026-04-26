@@ -34,6 +34,17 @@ class ZendeskClient:
             data = response.json()
             return data.get("ticket", {})
 
+    async def get_ticket_comments(self, ticket_id: int) -> list[dict[str, Any]]:
+        async with httpx.AsyncClient(timeout=self.timeout) as client:
+            response = await client.get(
+                f"{self.base_url}/tickets/{ticket_id}/comments.json",
+                auth=self.auth,
+            )
+            response.raise_for_status()
+            data = response.json()
+            comments = data.get("comments", [])
+            return comments if isinstance(comments, list) else []
+
     async def get_current_user(self) -> dict[str, Any]:
         async with httpx.AsyncClient(timeout=self.timeout) as client:
             response = await client.get(
@@ -55,13 +66,23 @@ class ZendeskClient:
             return data.get("user", {})
 
     async def post_public_reply(self, ticket_id: int, body: str) -> None:
-        payload = {
-            "ticket": {
-                "comment": {
-                    "body": body,
-                    "public": True,
-                }
+        await self.update_ticket(ticket_id=ticket_id, body=body, status=None)
+
+    async def update_ticket(self, ticket_id: int, body: str | None = None, status: str | None = None) -> None:
+        ticket_payload: dict[str, Any] = {}
+        if body is not None:
+            ticket_payload["comment"] = {
+                "body": body,
+                "public": True,
             }
+        if status is not None:
+            ticket_payload["status"] = status
+
+        if not ticket_payload:
+            return
+
+        payload = {
+            "ticket": ticket_payload
         }
 
         async with httpx.AsyncClient(timeout=self.timeout) as client:

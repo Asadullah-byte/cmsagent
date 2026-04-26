@@ -1,3 +1,4 @@
+from sqlalchemy import ForeignKey
 from app.domain.enums.payment_types import PaymentTypesEnum
 from datetime import datetime
 from sqlalchemy import DateTime, Enum
@@ -11,6 +12,7 @@ class OrdersModel(Base):
     __tablename__ = "orders"
     id: Mapped[uuid.UUID] = mapped_column(
         UUID(), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(UUID(), ForeignKey("users.id", onupdate="CASCADE", ondelete="CASCADE"), nullable=False, index=True)
     item_name: Mapped[str] = mapped_column(nullable=False, index=True)
     quantity: Mapped[int]
     price: Mapped[float]

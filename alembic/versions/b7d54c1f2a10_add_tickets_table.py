@@ -24,11 +24,16 @@ def upgrade() -> None:
         'tickets',
         sa.Column('id', sa.UUID(), nullable=False),
         sa.Column('ticket_id', sa.Integer(), nullable=False),
+        sa.Column('user_id', sa.UUID(), nullable=False),
         sa.Column('created_at', sa.DateTime(timezone=True), nullable=False),
         sa.Column('updated_at', sa.DateTime(timezone=True), nullable=False),
         sa.PrimaryKeyConstraint('id'),
+        sa.ForeignKeyConstraint(
+            ['user_id'], ['users.id'], ondelete='CASCADE', onupdate='CASCADE'),
+        sa.UniqueConstraint('ticket_id', name='uq_tickets_ticket_id'),
     )
-    op.create_index(op.f('ix_tickets_ticket_id'), 'tickets', ['ticket_id'], unique=True)
+    op.create_index(op.f('ix_tickets_ticket_id'),
+                    'tickets', ['ticket_id'], unique=True)
 
 
 def downgrade() -> None:
